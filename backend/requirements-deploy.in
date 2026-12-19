@@ -1,0 +1,10 @@
+# CPU-only cloud deployment dependencies for NeuroScan AI Flask API
+torch==2.12.1+cpu
+torchvision==0.27.1+cpu
+numpy
+Pillow
+opencv-python-headless
+Flask
+flask-cors
+grad-cam
+gunicorn

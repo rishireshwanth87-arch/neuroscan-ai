@@ -1,0 +1,8 @@
+{
+  "venvPath": "/home/reshwanth/aiprojects/.venvs",
+  "venv": "neuroscan-cu126",
+  "pythonVersion": "3.13",
+  "extraPaths": [
+    "."
+  ]
+}

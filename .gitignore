@@ -1,0 +1,22 @@
+# Python / virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Local runtime DB & env secrets
+*.db
+*.sqlite3
+.env
+.env.local
+
+# Frontend build & packages
+frontend/node_modules/
+frontend/dist/
+
+# Logs
+*.log
+
+# Note: backend/artifacts/resnet18_best.pt (43 MB) is intentionally tracked for deployment.
+# Do NOT commit raw training datasets here (loaded from ML_PROJECT_RESOURCES during training).
