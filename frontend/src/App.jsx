@@ -17,9 +17,15 @@ import {
 import GradCamViewer from "./components/GradCamViewer.jsx";
 import HistoryPanel from "./components/HistoryPanel.jsx";
 import ModelTransparency from "./components/ModelTransparency.jsx";
+import staticModelInfo from "./data/staticModelInfo.json";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const apiUrl = (path) => `${API_BASE}${path}`;
+const isJsonResponse = (res) =>
+    res.ok && (res.headers.get("content-type") || "").toLowerCase().includes("application/json");
+const isLocalHost = () =>
+    typeof window !== "undefined" &&
+    (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
 
 const CLASS_DISPLAY = {
     glioma: "Glioma",
@@ -76,7 +82,7 @@ export default function App() {
         setHistoryLoading(true);
         try {
             const res = await fetch(apiUrl("/api/history"));
-            if (res.ok) {
+            if (isJsonResponse(res)) {
                 const data = await res.json();
                 setHistoryItems(data.items || []);
             }
@@ -89,20 +95,34 @@ export default function App() {
 
     useEffect(() => {
         async function bootstrap() {
+            const backendOfflineMsg = () =>
+                !API_BASE && !isLocalHost()
+                    ? "Static UI preview mode — Model & Calibration benchmarks are loaded. Connect the Docker PyTorch backend via VITE_API_URL (Hugging Face Spaces / Render) to enable live MRI inference & Grad-CAM."
+                    : "Unable to reach NeuroScan backend API. Ensure Flask is running.";
+
             try {
                 const [hRes, mRes, sRes] = await Promise.all([
                     fetch(apiUrl("/api/health")),
                     fetch(apiUrl("/api/model-info")),
                     fetch(apiUrl("/api/samples")),
                 ]);
-                if (hRes.ok) setHealth(await hRes.json());
-                if (mRes.ok) setModelInfo(await mRes.json());
-                if (sRes.ok) {
+                if (isJsonResponse(hRes)) {
+                    setHealth(await hRes.json());
+                } else {
+                    setErrorMsg(backendOfflineMsg());
+                }
+                if (isJsonResponse(mRes)) {
+                    setModelInfo(await mRes.json());
+                } else {
+                    setModelInfo(staticModelInfo);
+                }
+                if (isJsonResponse(sRes)) {
                     const sData = await sRes.json();
                     setSamples(sData.samples || []);
                 }
             } catch {
-                setErrorMsg("Unable to reach NeuroScan backend API. Ensure Flask is running.");
+                setModelInfo(staticModelInfo);
+                setErrorMsg(backendOfflineMsg());
             } finally {
                 setModelLoading(false);
             }
@@ -184,10 +204,11 @@ export default function App() {
                     method: "POST",
                     body: formData,
                 });
-                const data = await res.json();
+                const isJson = (res.headers.get("content-type") || "").toLowerCase().includes("application/json");
+                const data = isJson ? await res.json() : {};
                 if (predictSeqRef.current !== reqSeq) return;
-                if (!res.ok) {
-                    setErrorMsg(data.error || "Inference failed.");
+                if (!res.ok || !isJson) {
+                    setErrorMsg(data.error || "Inference API unavailable. Ensure backend URL is configured.");
                     return;
                 }
                 setResult(data);
@@ -314,7 +335,11 @@ export default function App() {
                     <span>
                         {health?.model_loaded
                             ? `${health.device.toUpperCase()} Inference Ready`
-                            : "Connecting API..."}
+                            : modelLoading
+                                ? "Connecting API..."
+                                : !API_BASE && !isLocalHost()
+                                    ? "Static Benchmark Mode"
+                                    : "API Offline"}
                     </span>
                 </div>
             </header>

@@ -1,0 +1,464 @@
+{
+  "model_loaded": false,
+  "static_fallback": true,
+  "model_arch": "resnet18",
+  "checkpoint_file": "resnet18_best.pt",
+  "classes": [
+    "glioma",
+    "meningioma",
+    "pituitary",
+    "no_tumor"
+  ],
+  "image_size": 224,
+  "seed": 42,
+  "best_epoch": 10,
+  "peak_vram_mb": 292.61,
+  "temperature": 0.544593,
+  "uncertainty_threshold": 0.5,
+  "threshold_selection_rule": "Smallest threshold in [0.50, 0.95] achieving val accuracy >= 0.95 with coverage >= 0.50",
+  "validation_calibration": {
+    "nll_before": 0.0653,
+    "nll_after": 0.0322,
+    "ece_before": 0.0428,
+    "ece_after": 0.0094
+  },
+  "validation_metrics": {
+    "accuracy": 0.9933,
+    "macro_f1": 0.9932,
+    "weighted_f1": 0.9933,
+    "macro_ovr_auc": 0.9997,
+    "per_class": {
+      "glioma": {
+        "precision": 0.9942,
+        "recall": 0.9942,
+        "f1": 0.9942,
+        "support": 171
+      },
+      "meningioma": {
+        "precision": 0.98,
+        "recall": 0.9949,
+        "f1": 0.9874,
+        "support": 197
+      },
+      "pituitary": {
+        "precision": 1.0,
+        "recall": 0.9954,
+        "f1": 0.9977,
+        "support": 217
+      },
+      "no_tumor": {
+        "precision": 1.0,
+        "recall": 0.9874,
+        "f1": 0.9937,
+        "support": 159
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "glioma",
+        "meningioma",
+        "pituitary",
+        "no_tumor"
+      ],
+      "matrix": [
+        [
+          170,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          196,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          216,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          157
+        ]
+      ]
+    },
+    "by_plane": {
+      "ax": {
+        "count": 239,
+        "accuracy": 0.9833,
+        "macro_f1": 0.9833
+      },
+      "co": {
+        "count": 250,
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      },
+      "sa": {
+        "count": 255,
+        "accuracy": 0.9961,
+        "macro_f1": 0.9956
+      }
+    }
+  },
+  "validation_accuracy_vs_coverage": [
+    {
+      "threshold": 0.5,
+      "coverage": 0.9987,
+      "accepted_count": 743,
+      "accuracy_on_accepted": 0.9933
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.9946,
+      "accepted_count": 740,
+      "accuracy_on_accepted": 0.9932
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.9906,
+      "accepted_count": 737,
+      "accuracy_on_accepted": 0.9946
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.9866,
+      "accepted_count": 734,
+      "accuracy_on_accepted": 0.9946
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.9772,
+      "accepted_count": 727,
+      "accuracy_on_accepted": 0.9945
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.9987,
+      "accepted_count": 743,
+      "accuracy_on_accepted": 0.9933
+    }
+  ],
+  "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
+  "patient_level_limitation": "BRISC 2025 lacks patient IDs; patient-independent evaluation cannot be claimed.",
+  "evaluation": {
+    "canonical_test_count": 886,
+    "test_calibration": {
+      "nll_before": 0.0627,
+      "nll_after": 0.0271,
+      "ece_before": 0.0419,
+      "ece_after": 0.0062
+    },
+    "test_metrics": {
+      "accuracy": 0.9887,
+      "macro_f1": 0.9893,
+      "weighted_f1": 0.9888,
+      "macro_ovr_auc": 0.9998,
+      "per_class": {
+        "glioma": {
+          "precision": 0.9959,
+          "recall": 0.9799,
+          "f1": 0.9879,
+          "support": 249
+        },
+        "meningioma": {
+          "precision": 0.9626,
+          "recall": 0.9904,
+          "f1": 0.9763,
+          "support": 208
+        },
+        "pituitary": {
+          "precision": 0.9965,
+          "recall": 0.9897,
+          "f1": 0.9931,
+          "support": 290
+        },
+        "no_tumor": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 139
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "glioma",
+          "meningioma",
+          "pituitary",
+          "no_tumor"
+        ],
+        "matrix": [
+          [
+            244,
+            5,
+            0,
+            0
+          ],
+          [
+            1,
+            206,
+            1,
+            0
+          ],
+          [
+            0,
+            3,
+            287,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            139
+          ]
+        ]
+      },
+      "by_plane": {
+        "ax": {
+          "count": 328,
+          "accuracy": 0.9909,
+          "macro_f1": 0.9909
+        },
+        "co": {
+          "count": 277,
+          "accuracy": 0.9819,
+          "macro_f1": 0.983
+        },
+        "sa": {
+          "count": 281,
+          "accuracy": 0.9929,
+          "macro_f1": 0.9934
+        }
+      }
+    },
+    "test_accuracy_vs_coverage": [
+      {
+        "threshold": 0.5,
+        "coverage": 0.9989,
+        "accepted_count": 885,
+        "accuracy_on_accepted": 0.9898
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.9977,
+        "accepted_count": 884,
+        "accuracy_on_accepted": 0.991
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.9898,
+        "accepted_count": 877,
+        "accuracy_on_accepted": 0.9943
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.9865,
+        "accepted_count": 874,
+        "accuracy_on_accepted": 0.9954
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.9763,
+        "accepted_count": 865,
+        "accuracy_on_accepted": 0.9977
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.9989,
+        "accepted_count": 885,
+        "accuracy_on_accepted": 0.9898
+      }
+    ],
+    "mask_correspondence": {
+      "total_test_images": 886,
+      "verified_tumor_masks": 747,
+      "verified_no_tumor_without_mask": 139,
+      "missing_masks": 0,
+      "dimension_mismatches": 0
+    },
+    "gradcam_mask_sanity": {
+      "note": "Shortcut-learning sanity check ONLY; NOT tumor segmentation or clinical localization.",
+      "evaluated_tumor_images": 747,
+      "zero_cam_count": 0,
+      "mean_energy_in_mask": 0.0485,
+      "median_energy_in_mask": 0.0339,
+      "pointing_hit_rate": 0.1807
+    },
+    "baseline_comparison": {
+      "arch": "simple_cnn",
+      "best_epoch": 6,
+      "peak_vram_mb": 387.3,
+      "val": {
+        "accuracy": 0.8051,
+        "macro_f1": 0.8087,
+        "weighted_f1": 0.8072,
+        "macro_ovr_auc": 0.9664,
+        "per_class": {
+          "glioma": {
+            "precision": 1.0,
+            "recall": 0.6199,
+            "f1": 0.7653,
+            "support": 171
+          },
+          "meningioma": {
+            "precision": 0.6245,
+            "recall": 0.8782,
+            "f1": 0.73,
+            "support": 197
+          },
+          "pituitary": {
+            "precision": 0.9489,
+            "recall": 0.7696,
+            "f1": 0.8499,
+            "support": 217
+          },
+          "no_tumor": {
+            "precision": 0.827,
+            "recall": 0.9623,
+            "f1": 0.8895,
+            "support": 159
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "glioma",
+            "meningioma",
+            "pituitary",
+            "no_tumor"
+          ],
+          "matrix": [
+            [
+              106,
+              57,
+              2,
+              6
+            ],
+            [
+              0,
+              173,
+              7,
+              17
+            ],
+            [
+              0,
+              41,
+              167,
+              9
+            ],
+            [
+              0,
+              6,
+              0,
+              153
+            ]
+          ]
+        },
+        "by_plane": {
+          "ax": {
+            "count": 239,
+            "accuracy": 0.7992,
+            "macro_f1": 0.8063
+          },
+          "co": {
+            "count": 250,
+            "accuracy": 0.856,
+            "macro_f1": 0.859
+          },
+          "sa": {
+            "count": 255,
+            "accuracy": 0.7608,
+            "macro_f1": 0.7366
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.7856,
+        "macro_f1": 0.7936,
+        "weighted_f1": 0.79,
+        "macro_ovr_auc": 0.9584,
+        "per_class": {
+          "glioma": {
+            "precision": 0.9865,
+            "recall": 0.5863,
+            "f1": 0.7355,
+            "support": 249
+          },
+          "meningioma": {
+            "precision": 0.5616,
+            "recall": 0.899,
+            "f1": 0.6913,
+            "support": 208
+          },
+          "pituitary": {
+            "precision": 0.9578,
+            "recall": 0.7828,
+            "f1": 0.8615,
+            "support": 290
+          },
+          "no_tumor": {
+            "precision": 0.8095,
+            "recall": 0.9784,
+            "f1": 0.886,
+            "support": 139
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "glioma",
+            "meningioma",
+            "pituitary",
+            "no_tumor"
+          ],
+          "matrix": [
+            [
+              146,
+              96,
+              3,
+              4
+            ],
+            [
+              1,
+              187,
+              7,
+              13
+            ],
+            [
+              1,
+              47,
+              227,
+              15
+            ],
+            [
+              0,
+              3,
+              0,
+              136
+            ]
+          ]
+        },
+        "by_plane": {
+          "ax": {
+            "count": 328,
+            "accuracy": 0.8323,
+            "macro_f1": 0.8323
+          },
+          "co": {
+            "count": 277,
+            "accuracy": 0.787,
+            "macro_f1": 0.7935
+          },
+          "sa": {
+            "count": 281,
+            "accuracy": 0.7295,
+            "macro_f1": 0.7498
+          }
+        }
+      }
+    }
+  }
+}
