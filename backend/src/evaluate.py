@@ -72,12 +72,12 @@ def fit_temperature(val_logits: np.ndarray, val_labels: np.ndarray) -> float:
 
     optimizer = torch.optim.LBFGS([log_temp], lr=0.05, max_iter=100)
 
-    def closure() -> torch.Tensor:
+    def closure() -> float:
         optimizer.zero_grad()
         temp = torch.exp(log_temp).clamp(min=0.05, max=10.0)
         loss = F.cross_entropy(logits_t / temp, labels_t)
         loss.backward()
-        return loss
+        return float(loss.item())
 
     optimizer.step(closure)
     fitted_t = float(torch.exp(log_temp).clamp(min=0.05, max=10.0).item())
@@ -93,12 +93,12 @@ def accuracy_vs_coverage(
     probs: np.ndarray,
     labels: np.ndarray,
     thresholds: List[float],
-) -> List[Dict[str, float]]:
+) -> List[Dict[str, Any]]:
     """Compute selective accuracy and coverage across confidence thresholds."""
     conf = np.max(probs, axis=1)
     preds = np.argmax(probs, axis=1)
     n = len(labels)
-    rows: List[Dict[str, float]] = []
+    rows: List[Dict[str, Any]] = []
     for tau in thresholds:
         mask = conf >= tau
         accepted = int(mask.sum())
@@ -113,7 +113,7 @@ def accuracy_vs_coverage(
     return rows
 
 
-def select_uncertainty_threshold(val_probs: np.ndarray, val_labels: np.ndarray) -> Tuple[float, str, List[Dict[str, float]]]:
+def select_uncertainty_threshold(val_probs: np.ndarray, val_labels: np.ndarray) -> Tuple[float, str, List[Dict[str, Any]]]:
     """Derive uncertainty threshold strictly from calibrated validation predictions."""
     grid = [round(0.50 + 0.01 * i, 2) for i in range(46)]  # 0.50 .. 0.95
     table = accuracy_vs_coverage(val_probs, val_labels, grid)
@@ -167,7 +167,10 @@ def compute_classification_metrics(
     metas: List[Dict[str, str]],
 ) -> Dict[str, Any]:
     preds = np.argmax(probs, axis=1)
-    rep = classification_report(labels, preds, target_names=CLASSES, output_dict=True, zero_division=0)
+    rep = cast(
+        Dict[str, Any],
+        classification_report(labels, preds, target_names=CLASSES, output_dict=True, zero_division=0),
+    )
     cm = confusion_matrix(labels, preds, labels=list(range(len(CLASSES)))).tolist()
     try:
         macro_ovr_auc = float(roc_auc_score(labels, probs, multi_class="ovr", average="macro"))
@@ -176,7 +179,7 @@ def compute_classification_metrics(
 
     # Per-plane breakdown
     planes = sorted({m["plane"] for m in metas})
-    by_plane: Dict[str, Dict[str, float]] = {}
+    by_plane: Dict[str, Dict[str, Any]] = {}
     for pl in planes:
         idx = [i for i, m in enumerate(metas) if m["plane"] == pl]
         by_plane[pl] = {
@@ -210,7 +213,7 @@ def verify_mask_correspondence(
     extracted_root: Path = BRISC_EXTRACTED_ROOT,
 ) -> Dict[str, Any]:
     """Programmatically verify image-to-mask correspondence via stem, dimensions, and linked_image."""
-    with open(official_manifest_path, newline="") as f:
+    with open(official_manifest_path, newline="", encoding="utf-8") as f:
         off_rows = list(csv.DictReader(f))
     masks_by_linked = {
         r["linked_image"].replace("\\", "/"): r
@@ -281,29 +284,33 @@ def run_gradcam_mask_sanity(
     pointing_hits = 0
     zero_cam_count = 0
 
-    with GradCAM(model=model, target_layers=[target_layer]) as cam:
-        for _, row in tumor_df.iterrows():
-            img_path = extracted_root / "classification_task" / str(row["rel_path"])
-            mask_path = extracted_root / str(row["mask_rel_path"])
-            with Image.open(img_path) as im:
-                rgb_img = im.convert("RGB")
-            with Image.open(mask_path) as mim:
-                mask_sq = pad_tf(mim.convert("L")).resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.NEAREST)
-            mask_bin = (np.asarray(mask_sq, dtype=np.float32) > 127.0).astype(np.float32)
+    try:
+        with GradCAM(model=model, target_layers=[target_layer]) as cam:
+            for _, row in tumor_df.iterrows():
+                img_path = extracted_root / "classification_task" / str(row["rel_path"])
+                mask_path = extracted_root / str(row["mask_rel_path"])
+                with Image.open(img_path) as im:
+                    rgb_img = im.convert("RGB")
+                with Image.open(mask_path) as mim:
+                    mask_sq = pad_tf(mim.convert("L")).resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.NEAREST)
+                mask_bin = (np.asarray(mask_sq, dtype=np.float32) > 127.0).astype(np.float32)
 
-            tensor_chw = cast(torch.Tensor, eval_tf(rgb_img))
-            input_tensor = tensor_chw.unsqueeze(0).to(device)
-            true_idx = CLASSES.index(str(row["class"]))
-            grayscale_cam = cam(input_tensor=input_tensor, targets=cast(Any, [ClassifierOutputTarget(true_idx)]))[0]
-            cam_sum = float(grayscale_cam.sum())
-            if cam_sum <= 1e-8:
-                zero_cam_count += 1
-                energies.append(0.0)
-                continue
-            energies.append(float((grayscale_cam * mask_bin).sum() / cam_sum))
-            max_y, max_x = np.unravel_index(int(np.argmax(grayscale_cam)), grayscale_cam.shape)
-            if mask_bin[max_y, max_x] > 0.5:
-                pointing_hits += 1
+                tensor_chw = cast(torch.Tensor, eval_tf(rgb_img))
+                input_tensor = tensor_chw.unsqueeze(0).to(device).requires_grad_(True)
+                true_idx = CLASSES.index(str(row["class"]))
+                grayscale_cam = cam(input_tensor=input_tensor, targets=cast(Any, [ClassifierOutputTarget(true_idx)]))[0]
+                grayscale_cam = np.clip(np.nan_to_num(grayscale_cam, nan=0.0, posinf=1.0, neginf=0.0), 0.0, 1.0)
+                cam_sum = float(grayscale_cam.sum())
+                if cam_sum <= 1e-8:
+                    zero_cam_count += 1
+                    energies.append(0.0)
+                    continue
+                energies.append(float((grayscale_cam * mask_bin).sum() / cam_sum))
+                max_y, max_x = np.unravel_index(int(np.argmax(grayscale_cam)), grayscale_cam.shape)
+                if mask_bin[max_y, max_x] > 0.5:
+                    pointing_hits += 1
+    finally:
+        model.zero_grad(set_to_none=True)
 
     return {
         "note": "Shortcut-learning sanity check ONLY; NOT tumor segmentation or clinical localization.",
@@ -342,7 +349,7 @@ def evaluate_and_freeze(
     val_nll_cal = compute_nll(val_logits / temperature, val_labels)
     val_ece_cal = compute_ece(val_probs_cal, val_labels)
 
-    tau, selection_rule, val_curve = select_uncertainty_threshold(val_probs_cal, val_labels)
+    tau, selection_rule, _ = select_uncertainty_threshold(val_probs_cal, val_labels)
     val_metrics = compute_classification_metrics(val_probs_cal, val_labels, val_metas)
     val_summary_thresholds = accuracy_vs_coverage(val_probs_cal, val_labels, [0.50, 0.60, 0.70, 0.80, 0.90, tau])
 
@@ -372,7 +379,7 @@ def evaluate_and_freeze(
         ),
     }
     metadata_path = Path(artifacts_dir) / "model_metadata.json"
-    with open(metadata_path, "w") as f:
+    with open(metadata_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
 
     # 3. Single-pass evaluation on canonical test set (n = 886) using frozen model + frozen metadata
@@ -417,7 +424,7 @@ def evaluate_and_freeze(
         "baseline_comparison": baseline_test_metrics,
     }
     report_path = Path(artifacts_dir) / "evaluation_report.json"
-    with open(report_path, "w") as f:
+    with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
     return report
 
