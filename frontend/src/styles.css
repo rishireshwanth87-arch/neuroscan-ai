@@ -436,9 +436,14 @@ body {
   transition: border-color 0.18s ease, background 0.18s ease;
 }
 
-.sample-btn:hover:not(:disabled) {
+.sample-btn:hover:not(:disabled),
+.sample-btn.active {
   border-color: var(--accent-cyan);
   background: var(--bg-hover);
+}
+
+.sample-btn.active {
+  box-shadow: inset 0 0 0 1px var(--border-accent);
 }
 
 .sample-label {
@@ -703,6 +708,13 @@ body {
   color: var(--text-secondary);
 }
 
+.explain-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .segmented-control {
   display: inline-flex;
   padding: 3px;
@@ -740,8 +752,8 @@ body {
 
 .blend-stage {
   position: relative;
-  width: 280px;
-  height: 280px;
+  width: min(100%, 340px);
+  aspect-ratio: 1 / 1;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -936,6 +948,23 @@ body {
   color: var(--accent-cyan);
 }
 
+.class-chip.class-glioma {
+  background: rgba(34, 211, 238, 0.14);
+  color: #67e8f9;
+}
+.class-chip.class-meningioma {
+  background: rgba(129, 140, 248, 0.16);
+  color: #c7d2fe;
+}
+.class-chip.class-pituitary {
+  background: rgba(45, 212, 191, 0.14);
+  color: #5eead4;
+}
+.class-chip.class-no_tumor {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -1017,6 +1046,17 @@ body {
   .top-header,
   .main-container {
     padding: 14px 16px;
+  }
+  .nav-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .file-meta-grid {
+    grid-template-columns: 1fr;
   }
   .kpi-grid,
   .split-grid {

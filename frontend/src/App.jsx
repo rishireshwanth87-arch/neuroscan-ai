@@ -48,6 +48,7 @@ export default function App() {
     const [historyLoading, setHistoryLoading] = useState(false);
 
     const [selectedFile, setSelectedFile] = useState(null);
+    const [activeSample, setActiveSample] = useState(null);
     const [localPreviewUrl, setLocalPreviewUrl] = useState(null);
     const [localMeta, setLocalMeta] = useState(null);
     const [dragOver, setDragOver] = useState(false);
@@ -57,6 +58,19 @@ export default function App() {
     const [result, setResult] = useState(null);
     const [errorMsg, setErrorMsg] = useState("");
     const fileInputRef = useRef(null);
+    const previewSeqRef = useRef(0);
+    const predictSeqRef = useRef(0);
+    const previewUrlRef = useRef(null);
+
+    useEffect(() => {
+        previewUrlRef.current = localPreviewUrl;
+    }, [localPreviewUrl]);
+
+    useEffect(() => {
+        return () => {
+            if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+        };
+    }, []);
 
     const fetchHistory = useCallback(async () => {
         setHistoryLoading(true);
@@ -115,6 +129,7 @@ export default function App() {
     const stageFile = useCallback((file, sourceLabel = null) => {
         setErrorMsg("");
         setResult(null);
+        if (!sourceLabel) setActiveSample(null);
         if (!file) return;
 
         const extOk = /\.(jpe?g|png)$/i.test(file.name);
@@ -127,13 +142,23 @@ export default function App() {
             return;
         }
 
+        const seq = ++previewSeqRef.current;
         const objUrl = URL.createObjectURL(file);
         const img = new window.Image();
         img.onload = () => {
+            if (previewSeqRef.current !== seq) return;
             setLocalMeta({
                 name: sourceLabel || file.name,
                 sizeKb: (file.size / 1024).toFixed(1),
                 dimensions: `${img.naturalWidth} × ${img.naturalHeight}`,
+            });
+        };
+        img.onerror = () => {
+            if (previewSeqRef.current !== seq) return;
+            setLocalMeta({
+                name: sourceLabel || file.name,
+                sizeKb: (file.size / 1024).toFixed(1),
+                dimensions: "Unreadable preview",
             });
         };
         img.src = objUrl;
@@ -149,6 +174,7 @@ export default function App() {
         async (fileToRun) => {
             const target = fileToRun || selectedFile;
             if (!target) return;
+            const reqSeq = ++predictSeqRef.current;
             setPredicting(true);
             setErrorMsg("");
             try {
@@ -159,6 +185,7 @@ export default function App() {
                     body: formData,
                 });
                 const data = await res.json();
+                if (predictSeqRef.current !== reqSeq) return;
                 if (!res.ok) {
                     setErrorMsg(data.error || "Inference failed.");
                     return;
@@ -166,24 +193,31 @@ export default function App() {
                 setResult(data);
                 fetchHistory();
             } catch {
+                if (predictSeqRef.current !== reqSeq) return;
                 setErrorMsg("Network error while communicating with inference API.");
             } finally {
-                setPredicting(false);
+                if (predictSeqRef.current === reqSeq) {
+                    setPredicting(false);
+                }
             }
         },
         [selectedFile, fetchHistory]
     );
 
     const handleSampleClick = async (sample) => {
+        const sampleSeq = ++predictSeqRef.current;
+        setActiveSample(sample.filename);
         setErrorMsg("");
         try {
             const res = await fetch(apiUrl(sample.url));
             if (!res.ok) throw new Error("Failed to load sample");
             const blob = await res.blob();
+            if (predictSeqRef.current !== sampleSeq) return;
             const file = new File([blob], sample.filename, { type: blob.type || "image/jpeg" });
             stageFile(file, `${sample.label} (${sample.sample_id})`);
             await runInference(file);
         } catch {
+            if (predictSeqRef.current !== sampleSeq) return;
             setErrorMsg(`Could not load sample scan ${sample.filename}.`);
         }
     };
@@ -200,6 +234,10 @@ export default function App() {
     };
 
     const handleReset = () => {
+        previewSeqRef.current += 1;
+        predictSeqRef.current += 1;
+        setActiveSample(null);
+        setPredicting(false);
         setSelectedFile(null);
         setLocalMeta(null);
         setResult(null);
@@ -402,7 +440,8 @@ export default function App() {
                                         <button
                                             key={s.filename}
                                             type="button"
-                                            className="sample-btn"
+                                            className={`sample-btn ${activeSample === s.filename ? "active" : ""}`}
+                                            aria-pressed={activeSample === s.filename}
                                             disabled={predicting}
                                             onClick={() => handleSampleClick(s)}
                                         >
@@ -420,7 +459,7 @@ export default function App() {
                                     <div className="pipeline-head">
                                         <Loader2 size={22} className="spin accent-text" aria-hidden="true" />
                                         <div>
-                                            <h3>Executing Diagnostic Inference Pipeline</h3>
+                                            <h3>Executing MRI Inference Pipeline</h3>
                                             <p className="card-subtitle">
                                                 Running in-memory preprocessing, calibrated ResNet18 forward pass &amp;
                                                 Grad-CAM
@@ -502,7 +541,7 @@ export default function App() {
                                                 <AlertTriangle size={16} aria-hidden="true" />
                                                 <span>
                                                     Confidence is below 90% (calibrated floor:{" "}
-                                                    {(result.uncertainty_threshold * 100).toFixed(0)}%). Treat softmax output
+                                                    {(result.uncertainty_threshold * 100).toFixed(1)}%). Treat softmax output
                                                     cautiously, especially for out-of-distribution scans.
                                                 </span>
                                             </div>

@@ -48,7 +48,7 @@ export default function HistoryPanel({ items, loading, onRefresh, onDelete }) {
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>UTC Timestamp</th>
+                                <th>Analyzed At</th>
                                 <th>SHA-256 Prefix</th>
                                 <th>Predicted Class</th>
                                 <th>Calibrated Conf.</th>

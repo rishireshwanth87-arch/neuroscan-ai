@@ -104,18 +104,50 @@ export default function ModelTransparency({ modelInfo, loading }) {
                                 <td>
                                     <strong>ResNet18 (Production)</strong>
                                 </td>
-                                <td className="mono">{modelInfo.validation_metrics?.accuracy?.toFixed(4)}</td>
-                                <td className="mono">{modelInfo.validation_metrics?.macro_f1?.toFixed(4)}</td>
-                                <td className="mono">{testMetrics.accuracy?.toFixed(4)}</td>
-                                <td className="mono">{testMetrics.macro_f1?.toFixed(4)}</td>
+                                <td className="mono">
+                                    {modelInfo.validation_metrics?.accuracy != null
+                                        ? `${(modelInfo.validation_metrics.accuracy * 100).toFixed(2)}%`
+                                        : "—"}
+                                </td>
+                                <td className="mono">
+                                    {modelInfo.validation_metrics?.macro_f1 != null
+                                        ? `${(modelInfo.validation_metrics.macro_f1 * 100).toFixed(2)}%`
+                                        : "—"}
+                                </td>
+                                <td className="mono">
+                                    {testMetrics.accuracy != null
+                                        ? `${(testMetrics.accuracy * 100).toFixed(2)}%`
+                                        : "—"}
+                                </td>
+                                <td className="mono">
+                                    {testMetrics.macro_f1 != null
+                                        ? `${(testMetrics.macro_f1 * 100).toFixed(2)}%`
+                                        : "—"}
+                                </td>
                             </tr>
                             {baseline.test && (
                                 <tr>
                                     <td>Simple CNN Baseline</td>
-                                    <td className="mono">{baseline.val?.accuracy?.toFixed(4)}</td>
-                                    <td className="mono">{baseline.val?.macro_f1?.toFixed(4)}</td>
-                                    <td className="mono">{baseline.test?.accuracy?.toFixed(4)}</td>
-                                    <td className="mono">{baseline.test?.macro_f1?.toFixed(4)}</td>
+                                    <td className="mono">
+                                        {baseline.val?.accuracy != null
+                                            ? `${(baseline.val.accuracy * 100).toFixed(2)}%`
+                                            : "—"}
+                                    </td>
+                                    <td className="mono">
+                                        {baseline.val?.macro_f1 != null
+                                            ? `${(baseline.val.macro_f1 * 100).toFixed(2)}%`
+                                            : "—"}
+                                    </td>
+                                    <td className="mono">
+                                        {baseline.test?.accuracy != null
+                                            ? `${(baseline.test.accuracy * 100).toFixed(2)}%`
+                                            : "—"}
+                                    </td>
+                                    <td className="mono">
+                                        {baseline.test?.macro_f1 != null
+                                            ? `${(baseline.test.macro_f1 * 100).toFixed(2)}%`
+                                            : "—"}
+                                    </td>
                                 </tr>
                             )}
                         </tbody>
@@ -235,11 +267,23 @@ export default function ModelTransparency({ modelInfo, loading }) {
                     <div className="info-callout subtle">
                         <Microscope size={15} aria-hidden="true" />
                         <span>
-                            <strong>Grad-CAM Mask Sanity Check (n={gradcamSanity.evaluated_tumor_images}):</strong>{" "}
+                            <strong>
+                                Grad-CAM Mask Sanity Check (n={gradcamSanity.evaluated_tumor_images}, BRISC 2025 v2: 4,962
+                                train / 886 canonical test):
+                            </strong>{" "}
                             Mean energy inside tumor mask ={" "}
-                            <code className="mono">{gradcamSanity.mean_energy_in_mask}</code>, pointing hit rate ={" "}
-                            <code className="mono">{gradcamSanity.pointing_hit_rate}</code>. Confirms cranial focus
-                            without background shortcuts; not segmentation.
+                            <code className="mono">
+                                {gradcamSanity.mean_energy_in_mask != null
+                                    ? `${(gradcamSanity.mean_energy_in_mask * 100).toFixed(1)}%`
+                                    : "—"}
+                            </code>
+                            , pointing hit rate ={" "}
+                            <code className="mono">
+                                {gradcamSanity.pointing_hit_rate != null
+                                    ? `${(gradcamSanity.pointing_hit_rate * 100).toFixed(1)}%`
+                                    : "—"}
+                            </code>
+                            . Confirms cranial focus without background shortcuts; not segmentation.
                         </span>
                     </div>
                 </section>

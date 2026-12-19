@@ -150,9 +150,10 @@ def test_inference_edge_cases_and_no_grad_leak(tmp_path: Path):
     assert res_rgba["input_metadata"]["original_mode"] == "RGBA"
 
     # 4. Model parameters remain frozen and retain zero .grad buffers after inference
-    assert svc.model is not None
-    assert all(not p.requires_grad for p in svc.model.parameters())
-    assert all(p.grad is None for p in svc.model.parameters())
+    model = svc.model
+    assert model is not None
+    assert all(not p.requires_grad for p in model.parameters())
+    assert all(p.grad is None for p in model.parameters())
 
 
 def test_security_headers_and_cors_config(tmp_path: Path, monkeypatch):

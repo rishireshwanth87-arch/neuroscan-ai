@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, Layers, SlidersHorizontal, Info } from "lucide-react";
+import { Download, Eye, Layers, SlidersHorizontal, Info } from "lucide-react";
 
 export default function GradCamViewer({ previewB64, overlayB64, predictedClass }) {
     const [mode, setMode] = useState("blend"); // "blend" | "split"
@@ -21,23 +21,33 @@ export default function GradCamViewer({ previewB64, overlayB64, predictedClass }
                     </p>
                 </div>
 
-                <div className="segmented-control" role="group" aria-label="Grad-CAM view mode">
-                    <button
-                        type="button"
-                        className={`seg-btn ${mode === "blend" ? "active" : ""}`}
-                        onClick={() => setMode("blend")}
+                <div className="explain-actions">
+                    <div className="segmented-control" role="group" aria-label="Grad-CAM view mode">
+                        <button
+                            type="button"
+                            className={`seg-btn ${mode === "blend" ? "active" : ""}`}
+                            onClick={() => setMode("blend")}
+                        >
+                            <SlidersHorizontal size={14} aria-hidden="true" />
+                            Interactive Blend
+                        </button>
+                        <button
+                            type="button"
+                            className={`seg-btn ${mode === "split" ? "active" : ""}`}
+                            onClick={() => setMode("split")}
+                        >
+                            <Layers size={14} aria-hidden="true" />
+                            Side-by-Side
+                        </button>
+                    </div>
+                    <a
+                        className="btn btn-secondary btn-sm"
+                        href={overlayB64}
+                        download={`neuroscan-gradcam-${predictedClass || "overlay"}.png`}
                     >
-                        <SlidersHorizontal size={14} aria-hidden="true" />
-                        Interactive Blend
-                    </button>
-                    <button
-                        type="button"
-                        className={`seg-btn ${mode === "split" ? "active" : ""}`}
-                        onClick={() => setMode("split")}
-                    >
-                        <Layers size={14} aria-hidden="true" />
-                        Side-by-Side
-                    </button>
+                        <Download size={14} aria-hidden="true" />
+                        Export PNG
+                    </a>
                 </div>
             </div>
 
