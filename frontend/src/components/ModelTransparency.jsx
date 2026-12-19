@@ -17,7 +17,7 @@ export default function ModelTransparency({ modelInfo, loading }) {
         );
     }
 
-    if (!modelInfo || !modelInfo.model_loaded) {
+    if (!modelInfo || (!modelInfo.model_loaded && !modelInfo.static_fallback)) {
         return (
             <section className="card">
                 <p className="error-text">Model metadata unavailable. Verify backend artifacts are loaded.</p>
