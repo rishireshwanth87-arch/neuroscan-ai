@@ -1,0 +1,150 @@
+{
+  "samples": [
+    {
+      "filename": "glioma_sample.jpg",
+      "label": "Glioma",
+      "plane": "Axial T1-CE",
+      "sample_id": "test_00001",
+      "url": "/samples/glioma_sample.jpg",
+      "size_kb": 25.2,
+      "dimensions": "512 \u00d7 512"
+    },
+    {
+      "filename": "meningioma_sample.jpg",
+      "label": "Meningioma",
+      "plane": "Axial T1-CE",
+      "sample_id": "test_00256",
+      "url": "/samples/meningioma_sample.jpg",
+      "size_kb": 11.7,
+      "dimensions": "228 \u00d7 221"
+    },
+    {
+      "filename": "pituitary_sample.jpg",
+      "label": "Pituitary Tumor",
+      "plane": "Axial T1-CE",
+      "sample_id": "test_00701",
+      "url": "/samples/pituitary_sample.jpg",
+      "size_kb": 30.5,
+      "dimensions": "512 \u00d7 512"
+    },
+    {
+      "filename": "no_tumor_sample.jpg",
+      "label": "No Tumor",
+      "plane": "Axial T1-CE",
+      "sample_id": "test_00561",
+      "url": "/samples/no_tumor_sample.jpg",
+      "size_kb": 9.5,
+      "dimensions": "216 \u00d7 369"
+    }
+  ],
+  "predictions": {
+    "glioma_sample.jpg": {
+      "file_sha256_prefix": "b513a83f68e4",
+      "predicted_class": "glioma",
+      "confidence": 0.9997,
+      "confidence_tier": "High Confidence",
+      "is_uncertain": false,
+      "uncertainty_threshold": 0.5,
+      "temperature": 0.544593,
+      "probabilities": {
+        "glioma": 0.9997,
+        "meningioma": 0.0002,
+        "pituitary": 0.0,
+        "no_tumor": 0.0
+      },
+      "input_metadata": {
+        "original_size": "512x512",
+        "original_mode": "RGB",
+        "processed_size": "224x224"
+      },
+      "latency_ms": 791.2,
+      "device": "resnet18-precomputed",
+      "model_arch": "resnet18",
+      "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
+      "preview_image_b64": "/samples/glioma_preview.png",
+      "gradcam_overlay_b64": "/samples/glioma_gradcam.png",
+      "is_precomputed": true
+    },
+    "meningioma_sample.jpg": {
+      "file_sha256_prefix": "ab6340a63c76",
+      "predicted_class": "meningioma",
+      "confidence": 0.9242,
+      "confidence_tier": "High Confidence",
+      "is_uncertain": false,
+      "uncertainty_threshold": 0.5,
+      "temperature": 0.544593,
+      "probabilities": {
+        "glioma": 0.0001,
+        "meningioma": 0.9242,
+        "pituitary": 0.002,
+        "no_tumor": 0.0737
+      },
+      "input_metadata": {
+        "original_size": "228x221",
+        "original_mode": "RGB",
+        "processed_size": "224x224"
+      },
+      "latency_ms": 41.0,
+      "device": "resnet18-precomputed",
+      "model_arch": "resnet18",
+      "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
+      "preview_image_b64": "/samples/meningioma_preview.png",
+      "gradcam_overlay_b64": "/samples/meningioma_gradcam.png",
+      "is_precomputed": true
+    },
+    "pituitary_sample.jpg": {
+      "file_sha256_prefix": "97a04c2e1d19",
+      "predicted_class": "pituitary",
+      "confidence": 0.9998,
+      "confidence_tier": "High Confidence",
+      "is_uncertain": false,
+      "uncertainty_threshold": 0.5,
+      "temperature": 0.544593,
+      "probabilities": {
+        "glioma": 0.0001,
+        "meningioma": 0.0,
+        "pituitary": 0.9998,
+        "no_tumor": 0.0001
+      },
+      "input_metadata": {
+        "original_size": "512x512",
+        "original_mode": "RGB",
+        "processed_size": "224x224"
+      },
+      "latency_ms": 29.0,
+      "device": "resnet18-precomputed",
+      "model_arch": "resnet18",
+      "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
+      "preview_image_b64": "/samples/pituitary_preview.png",
+      "gradcam_overlay_b64": "/samples/pituitary_gradcam.png",
+      "is_precomputed": true
+    },
+    "no_tumor_sample.jpg": {
+      "file_sha256_prefix": "5ec22355eccd",
+      "predicted_class": "no_tumor",
+      "confidence": 0.9999,
+      "confidence_tier": "High Confidence",
+      "is_uncertain": false,
+      "uncertainty_threshold": 0.5,
+      "temperature": 0.544593,
+      "probabilities": {
+        "glioma": 0.0001,
+        "meningioma": 0.0,
+        "pituitary": 0.0,
+        "no_tumor": 0.9999
+      },
+      "input_metadata": {
+        "original_size": "216x369",
+        "original_mode": "RGB",
+        "processed_size": "224x224"
+      },
+      "latency_ms": 24.0,
+      "device": "resnet18-precomputed",
+      "model_arch": "resnet18",
+      "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
+      "preview_image_b64": "/samples/no_tumor_preview.png",
+      "gradcam_overlay_b64": "/samples/no_tumor_gradcam.png",
+      "is_precomputed": true
+    }
+  }
+}

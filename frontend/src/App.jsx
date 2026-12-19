@@ -18,6 +18,7 @@ import GradCamViewer from "./components/GradCamViewer.jsx";
 import HistoryPanel from "./components/HistoryPanel.jsx";
 import ModelTransparency from "./components/ModelTransparency.jsx";
 import staticModelInfo from "./data/staticModelInfo.json";
+import staticSamples from "./data/staticSamples.json";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const apiUrl = (path) => `${API_BASE}${path}`;
@@ -47,6 +48,7 @@ const ALLOWED_TYPES = new Set(["image/jpeg", "image/png"]);
 export default function App() {
     const [activeTab, setActiveTab] = useState("workbench"); // workbench | transparency | history
     const [health, setHealth] = useState(null);
+    const [showcaseMode, setShowcaseMode] = useState(false);
     const [modelInfo, setModelInfo] = useState(null);
     const [modelLoading, setModelLoading] = useState(true);
     const [samples, setSamples] = useState([]);
@@ -74,7 +76,9 @@ export default function App() {
 
     useEffect(() => {
         return () => {
-            if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+            if (previewUrlRef.current && previewUrlRef.current.startsWith("blob:")) {
+                URL.revokeObjectURL(previewUrlRef.current);
+            }
         };
     }, []);
 
@@ -95,10 +99,11 @@ export default function App() {
 
     useEffect(() => {
         async function bootstrap() {
-            const backendOfflineMsg = () =>
-                !API_BASE && !isLocalHost()
-                    ? "Static UI preview mode — Model & Calibration benchmarks are loaded. Connect the Docker PyTorch backend via VITE_API_URL (Hugging Face Spaces / Render) to enable live MRI inference & Grad-CAM."
-                    : "Unable to reach NeuroScan backend API. Ensure Flask is running.";
+            const enableStaticShowcase = () => {
+                setShowcaseMode(true);
+                setModelInfo((prev) => prev || staticModelInfo);
+                setSamples((prev) => (prev.length > 0 ? prev : staticSamples.samples));
+            };
 
             try {
                 const [hRes, mRes, sRes] = await Promise.all([
@@ -108,21 +113,32 @@ export default function App() {
                 ]);
                 if (isJsonResponse(hRes)) {
                     setHealth(await hRes.json());
+                    setShowcaseMode(false);
+                } else if (!API_BASE && !isLocalHost()) {
+                    enableStaticShowcase();
                 } else {
-                    setErrorMsg(backendOfflineMsg());
+                    setErrorMsg("Unable to reach NeuroScan backend API. Ensure Flask is running.");
                 }
+
                 if (isJsonResponse(mRes)) {
                     setModelInfo(await mRes.json());
                 } else {
                     setModelInfo(staticModelInfo);
                 }
+
                 if (isJsonResponse(sRes)) {
                     const sData = await sRes.json();
                     setSamples(sData.samples || []);
+                } else if (!API_BASE && !isLocalHost()) {
+                    setSamples(staticSamples.samples);
                 }
             } catch {
                 setModelInfo(staticModelInfo);
-                setErrorMsg(backendOfflineMsg());
+                if (!API_BASE && !isLocalHost()) {
+                    enableStaticShowcase();
+                } else {
+                    setErrorMsg("Unable to reach NeuroScan backend API. Ensure Flask is running.");
+                }
             } finally {
                 setModelLoading(false);
             }
@@ -184,7 +200,7 @@ export default function App() {
         img.src = objUrl;
 
         setLocalPreviewUrl((prev) => {
-            if (prev) URL.revokeObjectURL(prev);
+            if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
             return objUrl;
         });
         setSelectedFile(file);
@@ -229,6 +245,23 @@ export default function App() {
         const sampleSeq = ++predictSeqRef.current;
         setActiveSample(sample.filename);
         setErrorMsg("");
+
+        if (!health?.model_loaded && staticSamples.predictions?.[sample.filename]) {
+            previewSeqRef.current += 1;
+            setSelectedFile(null);
+            setLocalMeta({
+                name: `${sample.label} (${sample.sample_id})`,
+                sizeKb: String(sample.size_kb ?? "—"),
+                dimensions: sample.dimensions || "224 × 224",
+            });
+            setLocalPreviewUrl((prev) => {
+                if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+                return sample.url;
+            });
+            setResult(staticSamples.predictions[sample.filename]);
+            return;
+        }
+
         try {
             const res = await fetch(apiUrl(sample.url));
             if (!res.ok) throw new Error("Failed to load sample");
@@ -263,7 +296,7 @@ export default function App() {
         setLocalMeta(null);
         setResult(null);
         setErrorMsg("");
-        if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+        if (localPreviewUrl && localPreviewUrl.startsWith("blob:")) URL.revokeObjectURL(localPreviewUrl);
         setLocalPreviewUrl(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
     };
@@ -337,8 +370,8 @@ export default function App() {
                             ? `${health.device.toUpperCase()} Inference Ready`
                             : modelLoading
                                 ? "Connecting API..."
-                                : !API_BASE && !isLocalHost()
-                                    ? "Static Benchmark Mode"
+                                : showcaseMode
+                                    ? "Verified Showcase Mode"
                                     : "API Offline"}
                     </span>
                 </div>
@@ -428,6 +461,15 @@ export default function App() {
                                     </div>
                                 )}
 
+                                {showcaseMode && !health?.model_loaded && (
+                                    <div className="info-callout subtle" role="status">
+                                        <Info size={15} aria-hidden="true" />
+                                        <span>
+                                            <strong>Interactive Showcase Mode:</strong> Select any BRISC test sample below to explore pre-computed ResNet18 predictions and Grad-CAM overlays. Custom MRI uploads require the Docker/Flask inference backend.
+                                        </span>
+                                    </div>
+                                )}
+
                                 {errorMsg && (
                                     <div className="error-banner" role="alert">
                                         <AlertTriangle size={16} aria-hidden="true" />
@@ -438,7 +480,7 @@ export default function App() {
                                 <button
                                     type="button"
                                     className="btn btn-primary btn-full"
-                                    disabled={!selectedFile || predicting}
+                                    disabled={!selectedFile || predicting || (showcaseMode && !health?.model_loaded)}
                                     onClick={() => runInference()}
                                 >
                                     {predicting ? (
