@@ -38,14 +38,11 @@ export default function ModelTransparency({ modelInfo, loading }) {
 
     return (
         <div className="transparency-stack">
-            <section className="alert-banner critical" role="note">
-                <ShieldAlert size={20} aria-hidden="true" />
-                <div>
-                    <strong>Educational &amp; Research Prototype — Not a Clinical Diagnostic Tool</strong>
-                    <p>
-                        {modelInfo.disclaimer} {modelInfo.patient_level_limitation}
-                    </p>
-                </div>
+            <section className="info-callout subtle" role="note" style={{ marginTop: 0 }}>
+                <ShieldAlert size={16} aria-hidden="true" />
+                <span>
+                    <strong>Dataset &amp; Scope Note:</strong> {modelInfo.patient_level_limitation}
+                </span>
             </section>
 
             <div className="kpi-grid">

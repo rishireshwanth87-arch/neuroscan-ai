@@ -375,7 +375,7 @@ export default function App() {
                     <div>
                         <div className="brand-row">
                             <h1>NeuroScan AI</h1>
-                            <span className="version-tag">ResNet18 · CUDA 12.6</span>
+                            <span className="version-tag">ResNet18 · Calibrated</span>
                         </div>
                         <p className="brand-tagline">
                             Calibrated Brain Tumor MRI Classifier &amp; Grad-CAM Workbench
