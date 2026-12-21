@@ -15,7 +15,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from PIL import Image, ImageOps, UnidentifiedImageError
-from pytorch_grad_cam import GradCAM
+from pytorch_grad_cam import GradCAM, GradCAMPlusPlus
 from pytorch_grad_cam.utils.image import show_cam_on_image
 from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 
@@ -24,6 +24,10 @@ from .data import PadToSquare, get_transforms
 from .models import build_model, get_target_layer
 
 MAX_IMAGE_PIXELS = 8192 * 8192
+VALID_CAM_METHODS = {"gradcam": GradCAM, "gradcam++": GradCAMPlusPlus}
+VALID_CAM_LAYERS = {"layer4": "7x7", "layer3": "14x14"}
+OOD_COLOR_SPREAD_THRESHOLD = 15.0
+OOD_ENTROPY_THRESHOLD = 0.65
 
 
 class NeuroScanInferenceService:
@@ -137,9 +141,56 @@ class NeuroScanInferenceService:
         except (Image.DecompressionBombError, UnidentifiedImageError, OSError, ValueError) as exc:
             raise ValueError(f"Invalid or corrupted image file: {exc}") from exc
 
-    def predict_bytes(self, raw_bytes: bytes) -> Dict[str, Any]:
+    @staticmethod
+    def _assess_ood(preview_uint8: np.ndarray, probs: np.ndarray) -> Dict[str, Any]:
+        """Lightweight grayscale-modality and entropy sanity check (not a clinical OOD detector)."""
+        arr = preview_uint8.astype(np.float32)
+        mean_spread = float(
+            np.mean(
+                (np.abs(arr[:, :, 0] - arr[:, :, 1])
+                 + np.abs(arr[:, :, 1] - arr[:, :, 2])
+                 + np.abs(arr[:, :, 0] - arr[:, :, 2])) / 3.0
+            )
+        )
+        p = np.clip(probs.astype(np.float64), 1e-12, 1.0)
+        norm_entropy = float(-np.sum(p * np.log(p)) / np.log(len(p)))
+        is_grayscale_like = mean_spread <= OOD_COLOR_SPREAD_THRESHOLD
+        reasons: list[str] = []
+        if not is_grayscale_like:
+            reasons.append(
+                f"High color saturation detected (mean RGB spread {mean_spread:.1f} > {OOD_COLOR_SPREAD_THRESHOLD:.0f}). "
+                "BRISC 2025 T1-CE MRI slices are grayscale; this image may not be an MRI scan."
+            )
+        if norm_entropy > OOD_ENTROPY_THRESHOLD:
+            reasons.append(
+                f"Elevated prediction entropy ({norm_entropy:.2f} > {OOD_ENTROPY_THRESHOLD:.2f}) "
+                "indicates ambiguity or possible out-of-distribution input."
+            )
+        return {
+            "is_ood_suspect": len(reasons) > 0,
+            "ood_reasons": reasons,
+            "modality_check": {
+                "mean_channel_spread": round(mean_spread, 2),
+                "is_grayscale_like": is_grayscale_like,
+                "normalized_entropy": round(norm_entropy, 4),
+            },
+        }
+
+    def predict_bytes(
+        self,
+        raw_bytes: bytes,
+        cam_method: str = "gradcam",
+        cam_layer: str = "layer4",
+    ) -> Dict[str, Any]:
         if not self.is_ready or self.model is None:
             raise RuntimeError("Inference model and calibrated metadata are not loaded.")
+
+        method_key = (cam_method or "gradcam").strip().lower()
+        layer_key = (cam_layer or "layer4").strip().lower()
+        if method_key not in VALID_CAM_METHODS:
+            raise ValueError(f"Unsupported cam_method '{cam_method}'. Allowed: {sorted(VALID_CAM_METHODS)}")
+        if layer_key not in VALID_CAM_LAYERS:
+            raise ValueError(f"Unsupported cam_layer '{cam_layer}'. Allowed: {sorted(VALID_CAM_LAYERS)}")
 
         t0 = time.perf_counter()
         file_sha = hashlib.sha256(raw_bytes).hexdigest()
@@ -153,7 +204,8 @@ class NeuroScanInferenceService:
         if not isinstance(tensor_chw, torch.Tensor):
             raise TypeError("Expected preprocessing transform to return a torch.Tensor.")
         input_tensor = tensor_chw.unsqueeze(0).to(self.device)
-        target_layer = get_target_layer(self.model, self.arch)
+        target_layer = get_target_layer(self.model, self.arch, layer=layer_key)
+        cam_cls = VALID_CAM_METHODS[method_key]
 
         with self._lock:
             try:
@@ -174,7 +226,7 @@ class NeuroScanInferenceService:
 
                 # Enable gradients on cloned input so Grad-CAM runs with frozen model weights.
                 cam_input = input_tensor.clone().detach().requires_grad_(True)
-                with GradCAM(model=self.model, target_layers=[target_layer]) as cam:
+                with cam_cls(model=self.model, target_layers=[target_layer]) as cam:
                     grayscale_cam = cam(
                         input_tensor=cam_input,
                         targets=cast(Any, [ClassifierOutputTarget(pred_idx)]),
@@ -185,6 +237,7 @@ class NeuroScanInferenceService:
             finally:
                 self.model.zero_grad(set_to_none=True)
 
+        ood_info = self._assess_ood(preview_uint8, probs)
         latency_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "file_sha256_prefix": file_sha[:12],
@@ -200,6 +253,10 @@ class NeuroScanInferenceService:
                 "original_mode": orig_mode,
                 "processed_size": f"{IMAGE_SIZE}x{IMAGE_SIZE}",
             },
+            "cam_method": method_key,
+            "cam_layer": layer_key,
+            "cam_grid_size": VALID_CAM_LAYERS[layer_key],
+            **ood_info,
             "latency_ms": round(latency_ms, 2),
             "device": str(self.device),
             "model_arch": self.arch,

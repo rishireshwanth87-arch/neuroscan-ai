@@ -169,3 +169,56 @@ def test_security_headers_and_cors_config(tmp_path: Path, monkeypatch):
     assert resp.headers.get("Referrer-Policy") == "no-referrer"
     assert resp.headers.get("Access-Control-Allow-Origin") == "https://neuroscan.vercel.app"
 
+
+def test_ood_check_and_cam_toggles(tmp_path: Path):
+    svc = _build_temp_service(tmp_path)
+    hist = HistoryStore(db_path=tmp_path / "hist.db")
+    client = create_app(inference_service=svc, history_store=hist).test_client()
+
+    # Saturated RGB image should trigger OOD modality warning
+    color_buf = io.BytesIO()
+    Image.new("RGB", (64, 64), color=(255, 40, 20)).save(color_buf, format="PNG")
+    res_color = client.post(
+        "/api/predict",
+        data={
+            "file": (io.BytesIO(color_buf.getvalue()), "color_photo.png"),
+            "cam_method": "gradcam++",
+            "cam_layer": "layer3",
+        },
+        content_type="multipart/form-data",
+    )
+    assert res_color.status_code == 200
+    data = res_color.get_json()
+    assert data["is_ood_suspect"] is True
+    assert data["modality_check"]["is_grayscale_like"] is False
+    assert data["cam_method"] == "gradcam++"
+    assert data["cam_layer"] == "layer3"
+    assert data["cam_grid_size"] == "14x14"
+    assert data["gradcam_overlay_b64"].startswith("data:image/png;base64,")
+    assert len(hist.list_records()) == 1
+
+    # Regenerating CAM with skip_history=1 should not insert a duplicate history row
+    res_skip = client.post(
+        "/api/predict",
+        data={
+            "file": (io.BytesIO(color_buf.getvalue()), "color_photo.png"),
+            "cam_method": "gradcam",
+            "cam_layer": "layer4",
+            "skip_history": "1",
+        },
+        content_type="multipart/form-data",
+    )
+    assert res_skip.status_code == 200
+    assert len(hist.list_records()) == 1
+
+    # Invalid cam_method returns 400
+    res_bad = client.post(
+        "/api/predict",
+        data={
+            "file": (io.BytesIO(color_buf.getvalue()), "color_photo.png"),
+            "cam_method": "invalid_cam",
+        },
+        content_type="multipart/form-data",
+    )
+    assert res_bad.status_code == 400
+

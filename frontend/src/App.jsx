@@ -62,6 +62,9 @@ export default function App() {
     const [dragOver, setDragOver] = useState(false);
 
     const [predicting, setPredicting] = useState(false);
+    const [camLoading, setCamLoading] = useState(false);
+    const [camMethod, setCamMethod] = useState("gradcam");
+    const [camLayer, setCamLayer] = useState("layer4");
     const [pipelineStage, setPipelineStage] = useState(0);
     const [result, setResult] = useState(null);
     const [errorMsg, setErrorMsg] = useState("");
@@ -207,15 +210,22 @@ export default function App() {
     }, []);
 
     const runInference = useCallback(
-        async (fileToRun) => {
+        async (fileToRun, method = camMethod, layer = camLayer, skipHistory = false) => {
             const target = fileToRun || selectedFile;
             if (!target) return;
             const reqSeq = ++predictSeqRef.current;
-            setPredicting(true);
+            if (skipHistory) {
+                setCamLoading(true);
+            } else {
+                setPredicting(true);
+            }
             setErrorMsg("");
             try {
                 const formData = new FormData();
                 formData.append("file", target);
+                formData.append("cam_method", method);
+                formData.append("cam_layer", layer);
+                if (skipHistory) formData.append("skip_history", "1");
                 const res = await fetch(apiUrl("/api/predict"), {
                     method: "POST",
                     body: formData,
@@ -228,17 +238,48 @@ export default function App() {
                     return;
                 }
                 setResult(data);
-                fetchHistory();
+                if (!skipHistory) fetchHistory();
             } catch {
                 if (predictSeqRef.current !== reqSeq) return;
                 setErrorMsg("Network error while communicating with inference API.");
             } finally {
                 if (predictSeqRef.current === reqSeq) {
                     setPredicting(false);
+                    setCamLoading(false);
                 }
             }
         },
-        [selectedFile, fetchHistory]
+        [selectedFile, fetchHistory, camMethod, camLayer]
+    );
+
+    const handleCamChange = useCallback(
+        (nextMethod, nextLayer) => {
+            setCamMethod(nextMethod);
+            setCamLayer(nextLayer);
+            const variantKey = `${nextMethod}_${nextLayer}`;
+            if (!health?.model_loaded && activeSample && staticSamples.predictions?.[activeSample]) {
+                const base = staticSamples.predictions[activeSample];
+                const variant = base.variants?.[variantKey];
+                if (variant) {
+                    setResult((prev) =>
+                        prev
+                            ? {
+                                  ...prev,
+                                  cam_method: nextMethod,
+                                  cam_layer: nextLayer,
+                                  cam_grid_size: nextLayer === "layer3" ? "14x14" : "7x7",
+                                  gradcam_overlay_b64: variant.gradcam_overlay_b64,
+                              }
+                            : prev
+                    );
+                }
+                return;
+            }
+            if (selectedFile && health?.model_loaded) {
+                runInference(selectedFile, nextMethod, nextLayer, true);
+            }
+        },
+        [health, activeSample, selectedFile, runInference]
     );
 
     const handleSampleClick = async (sample) => {
@@ -258,7 +299,16 @@ export default function App() {
                 if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
                 return sample.url;
             });
-            setResult(staticSamples.predictions[sample.filename]);
+            const base = staticSamples.predictions[sample.filename];
+            const variantKey = `${camMethod}_${camLayer}`;
+            const variant = base.variants?.[variantKey];
+            setResult({
+                ...base,
+                cam_method: camMethod,
+                cam_layer: camLayer,
+                cam_grid_size: camLayer === "layer3" ? "14x14" : "7x7",
+                gradcam_overlay_b64: variant?.gradcam_overlay_b64 || base.gradcam_overlay_b64,
+            });
             return;
         }
 
@@ -269,7 +319,7 @@ export default function App() {
             if (predictSeqRef.current !== sampleSeq) return;
             const file = new File([blob], sample.filename, { type: blob.type || "image/jpeg" });
             stageFile(file, `${sample.label} (${sample.sample_id})`);
-            await runInference(file);
+            await runInference(file, camMethod, camLayer, false);
         } catch {
             if (predictSeqRef.current !== sampleSeq) return;
             setErrorMsg(`Could not load sample scan ${sample.filename}.`);
@@ -622,6 +672,20 @@ export default function App() {
                                             </div>
                                         </div>
 
+                                        {result.is_ood_suspect && result.ood_reasons?.length > 0 && (
+                                            <div className="ood-banner" role="alert">
+                                                <ShieldAlert size={16} aria-hidden="true" />
+                                                <div>
+                                                    <strong>Out-of-Distribution / Input Warning</strong>
+                                                    <ul>
+                                                        {result.ood_reasons.map((reason) => (
+                                                            <li key={reason}>{reason}</li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        )}
+
                                         {(result.is_uncertain || result.confidence < 0.9) && (
                                             <div className="warn-callout" role="status">
                                                 <AlertTriangle size={16} aria-hidden="true" />
@@ -684,6 +748,12 @@ export default function App() {
                                         previewB64={result.preview_image_b64}
                                         overlayB64={result.gradcam_overlay_b64}
                                         predictedClass={CLASS_DISPLAY[result.predicted_class] || result.predicted_class}
+                                        camMethod={result.cam_method || camMethod}
+                                        camLayer={result.cam_layer || camLayer}
+                                        camGridSize={result.cam_grid_size || (camLayer === "layer3" ? "14x14" : "7x7")}
+                                        camLoading={camLoading}
+                                        onCamChange={handleCamChange}
+                                        result={result}
                                     />
                                 </div>
                             )}

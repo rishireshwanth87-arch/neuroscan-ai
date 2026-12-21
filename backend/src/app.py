@@ -86,20 +86,25 @@ def create_app(
         if not raw:
             return jsonify({"error": "Uploaded file is empty."}), 400
 
+        cam_method = request.form.get("cam_method", "gradcam")
+        cam_layer = request.form.get("cam_layer", "layer4")
+        skip_history = request.form.get("skip_history", "0") == "1"
+
         try:
-            result = service.predict_bytes(raw)
+            result = service.predict_bytes(raw, cam_method=cam_method, cam_layer=cam_layer)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
-        record_id = history.add_record(
-            file_sha256_prefix=result["file_sha256_prefix"],
-            predicted_class=result["predicted_class"],
-            confidence=result["confidence"],
-            is_uncertain=result["is_uncertain"],
-            latency_ms=result["latency_ms"],
-            model_arch=result["model_arch"],
-        )
-        result["history_id"] = record_id
+        if not skip_history:
+            record_id = history.add_record(
+                file_sha256_prefix=result["file_sha256_prefix"],
+                predicted_class=result["predicted_class"],
+                confidence=result["confidence"],
+                is_uncertain=result["is_uncertain"],
+                latency_ms=result["latency_ms"],
+                model_arch=result["model_arch"],
+            )
+            result["history_id"] = record_id
         return jsonify(result), 200
 
     @app.get("/api/history")

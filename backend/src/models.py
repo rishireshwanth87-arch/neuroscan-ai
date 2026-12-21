@@ -73,12 +73,20 @@ def build_resnet18(
     return model
 
 
-def get_target_layer(model: nn.Module, arch: str) -> nn.Module:
-    """Return the canonical Grad-CAM target layer for the given architecture."""
+def get_target_layer(model: nn.Module, arch: str, layer: str = "layer4") -> nn.Module:
+    """Return the Grad-CAM target layer for the given architecture and stage."""
     if arch == "simple_cnn":
-        return model.features[3][0]
+        if layer == "layer3":
+            return model.features[2][0]
+        if layer == "layer4":
+            return model.features[3][0]
+        raise ValueError(f"Unsupported layer '{layer}' for simple_cnn. Use 'layer3' or 'layer4'.")
     if arch == "resnet18":
-        return model.layer4[-1]
+        if layer == "layer3":
+            return model.layer3[-1]
+        if layer == "layer4":
+            return model.layer4[-1]
+        raise ValueError(f"Unsupported layer '{layer}' for resnet18. Use 'layer3' or 'layer4'.")
     raise ValueError(f"Unsupported architecture: {arch}")
 
 

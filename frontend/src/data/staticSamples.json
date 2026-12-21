@@ -57,13 +57,49 @@
         "original_mode": "RGB",
         "processed_size": "224x224"
       },
-      "latency_ms": 791.2,
+      "cam_method": "gradcam",
+      "cam_layer": "layer4",
+      "cam_grid_size": "7x7",
+      "is_ood_suspect": false,
+      "ood_reasons": [],
+      "modality_check": {
+        "mean_channel_spread": 0.0,
+        "is_grayscale_like": true,
+        "normalized_entropy": 0.0019
+      },
+      "latency_ms": 429.0,
       "device": "resnet18-precomputed",
       "model_arch": "resnet18",
       "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
       "preview_image_b64": "/samples/glioma_preview.png",
-      "gradcam_overlay_b64": "/samples/glioma_gradcam.png",
-      "is_precomputed": true
+      "gradcam_overlay_b64": "/samples/glioma_gradcam_layer4.png",
+      "is_precomputed": true,
+      "variants": {
+        "gradcam_layer4": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/glioma_gradcam_layer4.png"
+        },
+        "gradcam_layer3": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/glioma_gradcam_layer3.png"
+        },
+        "gradcam++_layer4": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/glioma_gradcampp_layer4.png"
+        },
+        "gradcam++_layer3": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/glioma_gradcampp_layer3.png"
+        }
+      }
     },
     "meningioma_sample.jpg": {
       "file_sha256_prefix": "ab6340a63c76",
@@ -84,13 +120,49 @@
         "original_mode": "RGB",
         "processed_size": "224x224"
       },
-      "latency_ms": 41.0,
+      "cam_method": "gradcam",
+      "cam_layer": "layer4",
+      "cam_grid_size": "7x7",
+      "is_ood_suspect": false,
+      "ood_reasons": [],
+      "modality_check": {
+        "mean_channel_spread": 0.0,
+        "is_grayscale_like": true,
+        "normalized_entropy": 0.2009
+      },
+      "latency_ms": 34.0,
       "device": "resnet18-precomputed",
       "model_arch": "resnet18",
       "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
       "preview_image_b64": "/samples/meningioma_preview.png",
-      "gradcam_overlay_b64": "/samples/meningioma_gradcam.png",
-      "is_precomputed": true
+      "gradcam_overlay_b64": "/samples/meningioma_gradcam_layer4.png",
+      "is_precomputed": true,
+      "variants": {
+        "gradcam_layer4": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/meningioma_gradcam_layer4.png"
+        },
+        "gradcam_layer3": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/meningioma_gradcam_layer3.png"
+        },
+        "gradcam++_layer4": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/meningioma_gradcampp_layer4.png"
+        },
+        "gradcam++_layer3": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/meningioma_gradcampp_layer3.png"
+        }
+      }
     },
     "pituitary_sample.jpg": {
       "file_sha256_prefix": "97a04c2e1d19",
@@ -111,13 +183,49 @@
         "original_mode": "RGB",
         "processed_size": "224x224"
       },
-      "latency_ms": 29.0,
+      "cam_method": "gradcam",
+      "cam_layer": "layer4",
+      "cam_grid_size": "7x7",
+      "is_ood_suspect": false,
+      "ood_reasons": [],
+      "modality_check": {
+        "mean_channel_spread": 0.0,
+        "is_grayscale_like": true,
+        "normalized_entropy": 0.0014
+      },
+      "latency_ms": 41.0,
       "device": "resnet18-precomputed",
       "model_arch": "resnet18",
       "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
       "preview_image_b64": "/samples/pituitary_preview.png",
-      "gradcam_overlay_b64": "/samples/pituitary_gradcam.png",
-      "is_precomputed": true
+      "gradcam_overlay_b64": "/samples/pituitary_gradcam_layer4.png",
+      "is_precomputed": true,
+      "variants": {
+        "gradcam_layer4": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/pituitary_gradcam_layer4.png"
+        },
+        "gradcam_layer3": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/pituitary_gradcam_layer3.png"
+        },
+        "gradcam++_layer4": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/pituitary_gradcampp_layer4.png"
+        },
+        "gradcam++_layer3": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/pituitary_gradcampp_layer3.png"
+        }
+      }
     },
     "no_tumor_sample.jpg": {
       "file_sha256_prefix": "5ec22355eccd",
@@ -138,13 +246,49 @@
         "original_mode": "RGB",
         "processed_size": "224x224"
       },
-      "latency_ms": 24.0,
+      "cam_method": "gradcam",
+      "cam_layer": "layer4",
+      "cam_grid_size": "7x7",
+      "is_ood_suspect": false,
+      "ood_reasons": [],
+      "modality_check": {
+        "mean_channel_spread": 0.0,
+        "is_grayscale_like": true,
+        "normalized_entropy": 0.0011
+      },
+      "latency_ms": 30.9,
       "device": "resnet18-precomputed",
       "model_arch": "resnet18",
       "disclaimer": "Educational and research prototype only. Not clinically validated and not intended for medical diagnosis or treatment decisions.",
       "preview_image_b64": "/samples/no_tumor_preview.png",
-      "gradcam_overlay_b64": "/samples/no_tumor_gradcam.png",
-      "is_precomputed": true
+      "gradcam_overlay_b64": "/samples/no_tumor_gradcam_layer4.png",
+      "is_precomputed": true,
+      "variants": {
+        "gradcam_layer4": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/no_tumor_gradcam_layer4.png"
+        },
+        "gradcam_layer3": {
+          "cam_method": "gradcam",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/no_tumor_gradcam_layer3.png"
+        },
+        "gradcam++_layer4": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer4",
+          "cam_grid_size": "7x7",
+          "gradcam_overlay_b64": "/samples/no_tumor_gradcampp_layer4.png"
+        },
+        "gradcam++_layer3": {
+          "cam_method": "gradcam++",
+          "cam_layer": "layer3",
+          "cam_grid_size": "14x14",
+          "gradcam_overlay_b64": "/samples/no_tumor_gradcampp_layer3.png"
+        }
+      }
     }
   }
 }

@@ -734,6 +734,94 @@ body {
   gap: 8px;
 }
 
+.cam-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(6, 11, 20, 0.55);
+  border: 1px solid var(--border-subtle);
+}
+
+.cam-control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cam-control-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ood-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  margin-top: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.42);
+  color: #ffe4e6;
+}
+
+.ood-banner ul {
+  margin: 4px 0 0 16px;
+  padding: 0;
+}
+
+.ood-banner li {
+  margin-top: 2px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .ambient-glow,
+  .top-header,
+  .upload-column,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell,
+  .main-container,
+  .workbench-grid {
+    display: block !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .card,
+  .disclaimer-strip {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+  }
+
+  .prediction-title,
+  .confidence-num,
+  .card-title,
+  .prob-label-row,
+  .telemetry-strip strong {
+    color: #0f172a !important;
+  }
+}
+
 .segmented-control {
   display: inline-flex;
   padding: 3px;
