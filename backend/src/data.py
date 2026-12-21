@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import TYPE_CHECKING, Dict, Tuple
 
 import numpy as np
-import pandas as pd
 import torch
 from PIL import Image, ImageOps
-from sklearn.model_selection import train_test_split
 from torch.utils.data import Dataset
 from torchvision import transforms
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 from .config import (
     BRISC_CLASSIFICATION_ROOT,
@@ -76,6 +77,9 @@ def load_canonical_splits(
     seed: int = SEED,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Load canonical v2 manifest and create deterministic stratified 85/15 train/val splits."""
+    import pandas as pd
+    from sklearn.model_selection import train_test_split
+
     df = pd.read_csv(manifest_path)
     retained = df[df["hygiene_status"] == "retain"].copy()
 
@@ -162,6 +166,8 @@ class BriscDataset(Dataset):
         return len(self.df)
 
     def __getitem__(self, idx: int) -> Tuple[torch.Tensor, int, Dict[str, str]]:
+        import pandas as pd
+
         row = self.df.iloc[idx]
         img_path = self.classification_root / str(row["rel_path"])
         with Image.open(img_path) as im:
