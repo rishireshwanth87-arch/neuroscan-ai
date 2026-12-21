@@ -70,6 +70,8 @@ class HistoryStore:
                 ),
             )
             conn.commit()
+            if cur.lastrowid is None:
+                raise RuntimeError("Failed to retrieve inserted scan_history row ID.")
             return int(cur.lastrowid)
 
     def list_records(self, limit: int = 50) -> List[Dict[str, Any]]:
