@@ -479,14 +479,33 @@ export default function App() {
 
                                 <button
                                     type="button"
-                                    className="btn btn-primary btn-full"
-                                    disabled={!selectedFile || predicting || (showcaseMode && !health?.model_loaded)}
-                                    onClick={() => runInference()}
+                                    className={`btn btn-primary btn-full ${
+                                        !selectedFile && !(showcaseMode && !health?.model_loaded) ? "needs-file" : ""
+                                    }`}
+                                    disabled={predicting || (showcaseMode && !health?.model_loaded)}
+                                    onClick={() => {
+                                        if (!selectedFile) {
+                                            setErrorMsg("");
+                                            fileInputRef.current?.click();
+                                            return;
+                                        }
+                                        runInference();
+                                    }}
                                 >
                                     {predicting ? (
                                         <>
                                             <Loader2 size={17} className="spin" aria-hidden="true" />
                                             Processing MRI Pipeline...
+                                        </>
+                                    ) : showcaseMode && !health?.model_loaded ? (
+                                        <>
+                                            <Info size={17} aria-hidden="true" />
+                                            Select a Sample Below (Backend Required for Uploads)
+                                        </>
+                                    ) : !selectedFile ? (
+                                        <>
+                                            <Upload size={17} aria-hidden="true" />
+                                            Upload MRI Scan to Analyze
                                         </>
                                     ) : (
                                         <>
